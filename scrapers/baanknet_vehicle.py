@@ -1,4 +1,5 @@
 import hashlib
+from media_utils import extract_video_urls
 from datetime import datetime
 
 import requests
@@ -173,6 +174,7 @@ def _map_vehicle(item, state):
         "auctionType": "Vehicle",
         "listingId": listing_id,
         "images": _images(source),
+        "videoUrls": extract_video_urls(source),
         "pdfLinks": pdf_links,
         "notice": auction_url,
         "source": "baanknet_vehicle",

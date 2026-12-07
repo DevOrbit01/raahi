@@ -1,4 +1,5 @@
 import hashlib
+from media_utils import extract_video_urls
 from datetime import datetime
 
 import requests
@@ -165,6 +166,7 @@ def _map_property(item, state, source_name):
         "auctionType": auction_details.get("typeOfAction") or source.get("propTypeOfAction", ""),
         "listingId": source.get("propertyUniqueId") or property_id,
         "images": _images(source),
+        "videoUrls": extract_video_urls(source),
         "pdfLinks": pdf_links,
         "notice": auction_notice,
         "source": source_name,

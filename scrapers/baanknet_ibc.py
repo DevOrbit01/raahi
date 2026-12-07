@@ -1,4 +1,5 @@
 import hashlib
+from media_utils import extract_video_urls
 from datetime import datetime
 
 import requests
@@ -196,6 +197,7 @@ def _map_auction(item, state):
         "auctionType": "IBC eAuction",
         "listingId": auction_id,
         "images": _images(source),
+        "videoUrls": extract_video_urls(source),
         "pdfLinks": pdf_links,
         "notice": detail_url,
         "source": "baanknet_ibc",
