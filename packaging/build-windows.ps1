@@ -47,6 +47,8 @@ python -m pip freeze | Set-Content (Join-Path $output "dependencies.txt") -Encod
     browser_backend = "cloak"
     cloakbrowser_binary_bundled = $false
     live_client_windows_tested = $false
+    video_support = "BaankNet Property/Main/IBC/Vehicle direct-video extraction and streamed export"
+    release_version = "2026.12.08-video-fix"
     signed = $false
     built_at_utc = [DateTime]::UtcNow.ToString("o")
 } | ConvertTo-Json | Set-Content (Join-Path $output "build-info.json") -Encoding utf8
