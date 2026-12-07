@@ -39,7 +39,7 @@ The current default flow needs no Chrome extension or Chrome debugging setting.
 ## Export and history
 
 Choose an output folder, scrape the selected sites/states, select listings and
-click **Download Selected**. With **Download Images and Notices with Excel**
+click **Download Selected**. With **Download Images, Videos and Notices with Excel**
 checked, attachments are saved under `images/<listingId>/` and
 `documents/<listingId>/` beside Excel. Unchecked export saves Excel and source
 URLs without downloading new attachments.
@@ -59,7 +59,7 @@ branches. The latest missing-data fix is on
 python -m unittest discover -s tests -q
 ```
 
-The latest suite has 32 tests. Native packaged checks cover GUI initialization,
+The regression suite includes video extraction, streaming, retry and history tests. Native packaged checks cover GUI initialization,
 Excel export, file locking, continuing pagination past a missing auction date,
 and displaying its warning. These checks do not establish successful live
 scraping on every client PC; site verification may still be required.
@@ -74,3 +74,12 @@ See [eAuctionsIndia Setup](EAUCTIONSINDIA_SETUP.md) and
 architecture and configuration reference.
 
 Do not commit downloaded property data or private credentials to the repository.
+
+### Video fix release (2026.12.08)
+
+BaankNet source video URLs are exported separately as `videoUrls`. With attachment
+downloading checked, direct videos are streamed to `videos/<listingId>/` beside
+Excel, photos and notices. Failed videos remain retryable; history is preserved.
+HLS/DASH streaming playlists and third-party video player pages are not supported.
+The Windows build verifies both offline GUI video export and a full real MP4
+download from inside the frozen executable.

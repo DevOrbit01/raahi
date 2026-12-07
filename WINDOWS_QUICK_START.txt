@@ -1,47 +1,54 @@
-RAAHI PROPERTY SCRAPER — WINDOWS x64 TEST BUILD
+RAAHI PROPERTY SCRAPER - VIDEO FIX 2026.12.08
+Windows 10/11 x64 | No Python installation required | Unsigned executable
 
-Windows 10/11 x64. Python, a Chrome extension, and Chrome debugging permission
-are not needed for eAuctionsIndia. The app uses a dedicated CloakBrowser profile.
-This executable is unsigned. Its browser binary is not included in the ZIP.
+START
+1. Extract this ZIP into a new folder. Do not run the EXE from inside the ZIP.
+2. Run RaahiScraper.exe as your normal Windows user. No administrator access
+   or antivirus disabling is required.
+3. Select the source and state, then click Start Scraping.
+4. Select the listings you want. Keep "Download Images, Videos and Notices
+   with Excel" checked, then click Download Selected.
 
-FIRST RUN
-1. Extract the entire ZIP, then run RaahiScraper.exe under your normal Windows
-   account. Allow the app to use the network.
-2. Select eAuctionsIndia and one small state (for example Tripura) first. Use
-   Deselect All for sites and states, then tick the ones you want.
-3. Click Check eAuctionsIndia Browser Access, then Start Scraping.
-4. On first use, CloakBrowser downloads its free browser build from CloakHQ to
-   your Windows user profile. This may take several minutes and hundreds of MB.
-   The app does not bundle, copy, or redistribute that proprietary binary.
-5. The scraper starts headless. If the website requires human verification and
-   automatic verification does not finish, Raahi opens its visible auction
-   browser. Complete the prompt there; Raahi resumes automatically.
+OUTPUT
+Default folder: %LOCALAPPDATA%\RaahiScraper\Exports
+You can select a different output folder in the app.
+  Excel: listing data plus photo, notice and videoUrls fields
+  images\<listing ID>\: photos and image notices
+  documents\<listing ID>\: PDF and other notices
+  videos\<listing ID>\video_1.mp4: available source videos
+Not every listing has a video. The app only downloads videos the source provides.
+BaankNet Property/main videos and IBC video media are now collected separately.
+Direct MP4/M4V/MOV/WebM files are supported. Streaming playlists (HLS/DASH)
+and YouTube/other web-player pages are not supported as direct video files.
 
-SUBSEQUENT RUNS
-Raahi reuses its persistent CloakBrowser profile and its valid site session.
-The browser window usually stays hidden. Cloudflare or the site can require
-verification again at any time; no browser can guarantee zero prompts.
+LARGE FILES AND FAILED DOWNLOADS
+Videos may be large. Keep internet access and enough disk space available.
+Downloads stream to disk, retry temporary network/server failures, and use a
+.part file until complete. A failed video produces a warning; its listing is
+not newly marked downloaded. Click Download Selected again to retry.
+Unchecking the attachment option creates Excel with URLs only, downloads no
+photos/videos/notices, and marks the exported listing in history as before.
 
-EXCEL, PHOTOS, AND NOTICES
-Scraping stores property data and attachment URLs only. Select properties and
-click Download Selected. With Download Images and Notices with Excel checked,
-Raahi writes Excel first, then saves images/<auction ID>/ and
-documents/<auction ID>/ alongside it. The default output folder is:
-%LOCALAPPDATA%\RaahiScraper\Exports
+EXISTING EXPORTS / UPGRADE
+Your existing output files and saved download history are preserved. No files
+are migrated or deleted by this update. Listings already marked downloaded by
+an older build are still skipped on a new scrape, even if that build omitted
+videos. To recover those videos, intentionally use Clear Database in the app
+and confirm, then scrape the required source/state again. This resets ALL seen
+history, not just one listing; it does not delete existing exported files.
+Do not clear history if you only want new listings.
 
-The spreadsheet separates propertyImageUrls from noticeImageUrls. Some listings
-publish only a sale notice or PDF and no property photos. Failed downloads are
-reported and can be retried; properties with missing attachments are not marked
-downloaded.
+EAUCTIONSINDIA (UNCHANGED)
+The dedicated CloakBrowser profile is unchanged. On first use it downloads its
+browser runtime to your Windows profile. Check eAuctionsIndia Browser Access
+before scraping. The site may require human verification in its browser.
+A Chrome extension, debugging permission and Python are not required.
 
-CLIENT ACCEPTANCE
-After the test build starts, check Tripura and Sikkim first, then your intended
-larger states. Open the Excel rows, JPG/WebP property photos, sale-notice images
-and PDFs. Restart the app and repeat to check saved-session reuse. Live use on
-your client's Windows network and PC is still necessary before declaring the
-app production-ready.
-
-BUILD EVIDENCE
-windows-packaging-check.json: frozen GUI, CloakBrowser wrapper, Playwright
-driver, file lock, no bundled browser binary, and Excel roundtrip.
-build-info.json and SHA256SUMS.txt identify the executable and source.
+TRUST / BUILD EVIDENCE
+This app is unsigned, so Windows SmartScreen may warn. Verify the supplied
+SHA256SUMS.txt and the sender before deciding to run it. Do not disable security
+software. build-info.json identifies the exact source and executable hash.
+Native Windows packaged checks cover GUI startup, Excel, video URL extraction,
+streamed video export and retry/history behavior. A separate Windows check
+verifies a full real MP4 download from inside the EXE. Source-site/network
+availability can still vary on the client's PC.

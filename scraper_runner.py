@@ -449,7 +449,7 @@ def get_excel_headers(items):
         "contactDetails", "description", "address", "note", "borrowerName",
         "publishingDate", "inspectionDate", "applicationSubmissionDate",
         "auctionStartDate", "auctionEndTime", "auctionType", "listingId",
-        "images", "propertyImageUrls", "noticeImageUrls", "imageKinds",
+        "images", "propertyImageUrls", "noticeImageUrls", "imageKinds", "videoUrls",
         "pdfLinks", "notice", "assetCategory", "serviceProvider",
         "source", "url", "fingerprint",
     ]

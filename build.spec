@@ -23,6 +23,8 @@ a = Analysis(
         'requests_toolbelt',
         'app_paths',
         'packaging_check',
+        'media_utils',
+        'video_download',
         'scrapers.baanknet',
         'scrapers.baanknet_ibc',
         'scrapers.baanknet_vehicle',

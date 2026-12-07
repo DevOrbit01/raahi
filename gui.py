@@ -8,6 +8,8 @@ import subprocess
 import sys
 import shutil
 import requests
+from media_utils import extract_video_urls, safe_listing_folder, video_extension
+from video_download import save_video
 from app_paths import default_output_folder
 from config import STATES
 from scraper_runner import collect_new_items, mark_items_seen, save_items_to_excel
@@ -19,7 +21,7 @@ from scrapers.local_browser import open_chrome_setup, disconnect_chrome, fetch_c
 class ScraperGUI:
     def __init__(self):
         self.root = ctk.CTk()
-        self.root.title("Raahi Property Scraper")
+        self.root.title("Raahi Property Scraper - Video Fix 2026.12.08")
         self.root.geometry("950x750")
         
         # Set theme
@@ -333,7 +335,7 @@ class ScraperGUI:
         self.download_images_var = ctk.BooleanVar(value=True)
         download_images_cb = ctk.CTkCheckBox(
             progress_frame,
-            text="Download Images and Notices with Excel",
+            text="Download Images, Videos and Notices with Excel",
             variable=self.download_images_var,
             font=ctk.CTkFont(size=12)
         )
@@ -650,11 +652,13 @@ class ScraperGUI:
             self.output_file = save_items_to_excel(selected_items, output_folder=output_folder, status_callback=self.update_status)
             
             if download_images:
-                self.update_status("Downloading images for selected properties...")
+                self.update_status("Downloading photos, videos and notices for selected properties...")
                 images_root = os.path.join(output_folder, "images")
                 documents_root = os.path.join(output_folder, "documents")
+                videos_root = os.path.join(output_folder, "videos")
                 os.makedirs(images_root, exist_ok=True)
                 os.makedirs(documents_root, exist_ok=True)
+                os.makedirs(videos_root, exist_ok=True)
                 
                 for item in selected_items:
                     errors_before = len(attachment_errors)
@@ -692,14 +696,25 @@ class ScraperGUI:
                             save_attachment(url, file_path, 30, item.get('source'))
                         except Exception as exc:
                             attachment_errors.append(f"{listing_id}: {url}: {exc}")
+                    video_urls = extract_video_urls({'videoUrls': item.get('videoUrls', '')})
+                    for idx, url in enumerate(filter(None, video_urls.split(',')), start=1):
+                        try:
+                            video_dir = os.path.join(videos_root, safe_listing_folder(listing_id))
+                            file_path = os.path.join(video_dir, f'video_{idx}{video_extension(url)}')
+                            self.update_status(f'Downloading video {idx} for {listing_id}...')
+                            self.log(f'Downloading video: {listing_id}: {url}')
+                            details = save_video(url, file_path, progress=self.log)
+                            self.log(f"Video saved: {file_path} ({details['bytes'] / 1048576:.1f} MB)")
+                        except Exception as exc:
+                            attachment_errors.append(f'{listing_id}: video {url}: {exc}')
                     if len(attachment_errors) == errors_before:
                         complete_items.append(item)
                 
-                msg = f"Download completed.\n\nExcel file: {self.output_file}\nImages folder: {images_root}\nDocuments folder: {documents_root}"
+                msg = f"Download completed.\n\nExcel file: {self.output_file}\nImages folder: {images_root}\nDocuments folder: {documents_root}\nVideos folder: {videos_root}"
             else:
                 complete_items = selected_items
-                self.update_status("Skipping image download as per selection.")
-                msg = f"Download completed.\n\nExcel file: {self.output_file}\n(Images were skipped)"
+                self.update_status("Saving URLs only; photo, video and notice downloads were skipped.")
+                msg = f"Download completed.\n\nExcel file: {self.output_file}\n(Photo, video and notice files were skipped; URLs remain in Excel)"
             
             mark_items_seen(complete_items)
             if attachment_errors:
@@ -773,6 +788,31 @@ def main():
         parser.add_argument('--report', required=True)
         options = parser.parse_args()
         raise SystemExit(0 if run_packaging_check(options.report) else 1)
+    if "--check-video-download" in sys.argv:
+        import argparse
+        import hashlib
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--check-video-download', action='store_true')
+        parser.add_argument('--video-url', required=True)
+        parser.add_argument('--report', required=True)
+        options = parser.parse_args()
+        result = {'passed': False, 'platform': sys.platform,
+                  'frozen': bool(getattr(sys, 'frozen', False)), 'url': options.video_url}
+        try:
+            with TemporaryDirectory() as folder:
+                destination = Path(folder) / ('video' + video_extension(options.video_url))
+                result.update(save_video(options.video_url, destination))
+                result['sha256'] = hashlib.sha256(destination.read_bytes()).hexdigest()
+                result['passed'] = True
+        except Exception as exc:
+            result['error'] = str(exc)
+        report_path = Path(options.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(result, indent=2), encoding='utf-8')
+        raise SystemExit(0 if result['passed'] else 1)
     if "--check-eauctionsindia" in sys.argv:
         import json
         from pathlib import Path
