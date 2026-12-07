@@ -27,6 +27,10 @@ jobs:
       - name: Build and validate Windows executable
         shell: pwsh
         run: ./packaging/build-windows.ps1
+      - name: Test real video download from packaged Windows executable
+        shell: pwsh
+        timeout-minutes: 5
+        run: python packaging/windows-video-smoke.py
       - name: Test official CloakBrowser runtime and packaged auction access
         shell: pwsh
         timeout-minutes: 10
